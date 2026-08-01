@@ -161,3 +161,9 @@ func (v *Version) BumpMinor() *Version {
 func (v *Version) BumpPatch() *Version {
 	return &Version{Major: v.Major, Minor: v.Minor, Patch: v.Patch + 1}
 }
+
+// FinalizeVersion strips prerelease and build metadata without incrementing
+// anything — mirrors python-semver's Version.finalize_version().
+func (v *Version) FinalizeVersion() *Version {
+return &Version{Major: v.Major, Minor: v.Minor, Patch: v.Patch}
+}

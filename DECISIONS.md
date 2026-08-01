@@ -30,3 +30,8 @@ forget the interesting ones by hour 40.
 - **Risk**: RE2 has no backtracking, so it can't express some patterns —
   wasn't an issue here since the semver grammar is regular, but worth
   a one-line note for reviewers who ask "why not a real parser"
+
+## Scope decided (Aug 1, late night)
+**Porting**: parse, major/minor/patch/prerelease/build, compare, bump_major/minor/patch, finalize_version, is_valid, String()
+**Cutting**: __hash__, __getitem__, to_dict, to_tuple, replace() — Python-specific ergonomics, don't map to idiomatic Go
+**Stretch (decide tomorrow with fresh eyes + a compiler)**: bump_prerelease, bump_build, next_version, match() range syntax — match() is the big one, has its own mini-grammar (>=, <, ~, ^ etc like node-semver ranges)
