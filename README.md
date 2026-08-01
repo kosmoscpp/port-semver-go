@@ -34,3 +34,12 @@ The original repo's test directory was hashed, untouched, at:
 
 ## Benchmark
 TODO: `go test -bench=.` vs Python `timeit` numbers, table here.
+
+## Original test suite hash
+The original repo's test directory was hashed, untouched, at Sat Aug 1, 23:57:22 IST 2026,
+against python-semver commit `fdec4ae1e5e296e890a5da0fb582b54f1af0da34`.
+
+`1c0ae061cd6875c98bb6d5bce06ee174c6491028df8c21012e6a0c185a3875ae`
+
+Reproduce with:
+find original/tests -type f | sort | xargs sha256sum | sha256sum
