@@ -1,7 +1,6 @@
 # port-semver-go
 
-A Go port of [python-semver](https://github.com/python-semver/python-semver)
-(commit: `TODO paste hash here`), built for PORT MORTEM 2026.
+A Go port of [python-semver](https://github.com/python-semver/python-semver), built for PORT MORTEM 2026.
 
 Track: **Open Pair** (Python → Go).
 
@@ -13,8 +12,18 @@ Track: **Open Pair** (Python → Go).
 - `next_version`
 
 ## What's NOT ported (scope cut, documented)
-- TODO: list any python-semver functions you deliberately skip (e.g. `replace`,
-  `match` range syntax, the CLI wrapper) and why.
+- `match()` — range syntax like `>=1.0.0 <2.0.0`. It's effectively its own
+  small parser, meaningfully more scope than everything else combined.
+  Cut deliberately to keep the port small enough to fully prove correct
+  in the time available, rather than bigger with an unfuzzed corner.
+- `replace()`, `to_dict()`, `to_tuple()`, `__hash__`, `__getitem__` —
+  Python ergonomics (dict-style access, hashing for sets, tuple
+  conversion) that don't map to idiomatic Go. `Compare()` already covers
+  what the dunder methods are doing under the hood.
+- CLI wrapper (`cli.py`) — not core library logic, out of scope for a
+  port that's about proving behavioral equivalence.
+
+See DECISIONS.md for the full reasoning.
 
 ## Build
 ```
