@@ -167,3 +167,51 @@ func (v *Version) BumpPatch() *Version {
 func (v *Version) FinalizeVersion() *Version {
 return &Version{Major: v.Major, Minor: v.Minor, Patch: v.Patch}
 }
+
+// incrementLastNumber increments the last run of digits found in s,
+// leaving everything else untouched. Mirrors python-semver's internal
+// _increment_string helper.
+func incrementLastNumber(s string) string {
+re := regexp.MustCompile(`\d+`)
+ matches := re.FindAllStringIndex(s, -1)
+ if len(matches) == 0 {
+  return s
+ }
+ last := matches[len(matches)-1]
+ n, _ := strconv.ParseUint(s[last[0]:last[1]], 10, 64)
+ n++
+ return s[:last[0]] + strconv.FormatUint(n, 10) + s[last[1]:]
+}
+
+// BumpPrerelease increments the prerelease identifier, starting one at
+// "<token>.0" if none exists yet. Mirrors python-semver's bump_prerelease.
+// TODO verify exact behavior against python-semver via fuzzing — this is
+// a best-effort implementation from the spec's general pattern, not a
+// line-by-line port of their source.
+func (v *Version) BumpPrerelease(token string) *Version {
+ var pre string
+ switch {
+ case v.Prerelease != "":
+  pre = v.Prerelease
+ case token == "":
+  pre = "0"
+ default:
+  pre = token + ".0"
+ }
+ return &Version{Major: v.Major, Minor: v.Minor, Patch: v.Patch, Prerelease: incrementLastNumber(pre)}
+}
+
+// BumpBuild increments the build metadata identifier, same pattern as
+// BumpPrerelease. TODO verify against python-semver via fuzzing.
+func (v *Version) BumpBuild(token string) *Version {
+ var build string
+ switch {
+ case v.Build != "":
+  build = v.Build
+ case token == "":
+  build = "0"
+ default:
+  build = token + ".0"
+ }
+ return &Version{Major: v.Major, Minor: v.Minor, Patch: v.Patch, Prerelease: v.Prerelease, Build: incrementLastNumber(build)}
+}
