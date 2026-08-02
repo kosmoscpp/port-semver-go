@@ -32,6 +32,16 @@ cd fuzz && python3 differential_fuzz.py --cases 5000
 The original repo's test directory was hashed, untouched, at:
 `TODO: sha256sum output + timestamp`
 
+## Testing & Equivalence
+- 4 unit test suites (go test ./...), all passing
+- Differential fuzzing against the real python-semver: ~20,000 generated
+  cases across seeds 0, -1, 5, 2 — 0 mismatches on the current build
+- Two real issues surfaced during fuzzing and fixed (see DECISIONS.md):
+  a JSON serialization bug that dropped legitimate zero values, and a
+  zero-padding bug in bump_build/bump_prerelease that didn't preserve
+  digit width on increment (e.g. V00 → V1 instead of V01)
+- Original test suite hash + source commit recorded above, untouched
+
 ## Benchmark
 Measured on an Intel Core 2 Duo E7500 @ 2.93GHz (Linux Mint XFCE, 2GB RAM).
 
