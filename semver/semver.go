@@ -177,10 +177,13 @@ re := regexp.MustCompile(`\d+`)
  if len(matches) == 0 {
   return s
  }
- last := matches[len(matches)-1]
- n, _ := strconv.ParseUint(s[last[0]:last[1]], 10, 64)
+last := matches[len(matches)-1]
+ digits := s[last[0]:last[1]]
+ width := len(digits)
+ n, _ := strconv.ParseUint(digits, 10, 64)
  n++
- return s[:last[0]] + strconv.FormatUint(n, 10) + s[last[1]:]
+ newDigits := fmt.Sprintf("%0*d", width, n)
+ return s[:last[0]] + newDigits + s[last[1]:]
 }
 
 // BumpPrerelease increments the prerelease identifier, starting one at
@@ -215,3 +218,4 @@ func (v *Version) BumpBuild(token string) *Version {
  }
  return &Version{Major: v.Major, Minor: v.Minor, Patch: v.Patch, Prerelease: v.Prerelease, Build: incrementLastNumber(build)}
 }
+

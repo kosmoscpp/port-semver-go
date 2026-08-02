@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""
-Differential fuzz harness: python-semver (original, untouched) vs the Go port.
 
-Usage (run tomorrow on the PC, needs: pip install semver, go build ../):
-    go build -o ../semverport ../
-    pip install semver
-    python3 differential_fuzz.py --cases 5000
-
-Feeds the same version strings through both implementations and diffs the
-results. Every mismatch is a bug OR a documented, intentional deviation —
-either way it belongs in DECISIONS.md.
-"""
 import argparse
 import json
 import random
@@ -26,7 +15,7 @@ except ImportError:
 
 
 class GoBridge:
-    """Talks to the compiled Go binary over stdin/stdout, one JSON line each way."""
+    """It Talks to the compiled Go binary over stdin/stdout, one JSON line each way."""
 
     def __init__(self, binary_path):
         self.proc = subprocess.Popen(
@@ -132,6 +121,24 @@ def check_bump(go, version, op, py_method, log):
     if py_ok and go_resp.get("result") != py_result:
         log.append({"op": op, "version": version, "go": go_resp.get("result"), "py": py_result})
 
+def check_bump_token(go, version, op, py_method, token, log):
+    kwargs = {"version": version}
+    if token is not None:
+        kwargs["token"] = token
+    go_resp = go.call(op, **kwargs)
+    try:
+        py_v = pysemver.Version.parse(version)
+        py_result = str(getattr(py_v, py_method)(token if token is not None else "rc"))
+        py_ok = True
+    except ValueError:
+        py_ok = False
+        py_result = None
+
+    if go_resp["ok"] != py_ok:
+        log.append({"op": op, "version": version, "token": token, "go_ok": go_resp["ok"], "py_ok": py_ok})
+        return
+    if py_ok and go_resp.get("result") != py_result:
+        log.append({"op": op, "version": version, "token": token, "go": go_resp.get("result"), "py": py_result})
 
 def main():
     ap = argparse.ArgumentParser()
@@ -151,7 +158,9 @@ def main():
         check_bump(go, v, "bump_major", "bump_major", log)
         check_bump(go, v, "bump_minor", "bump_minor", log)
         check_bump(go, v, "bump_patch", "bump_patch", log)
-
+        for token in ["rc", "", "beta"]:
+            check_bump_token(go, v, "bump_prerelease", "bump_prerelease", token, log)
+            check_bump_token(go, v, "bump_build", "bump_build", token, log)
         if i % 500 == 0:
             print(f"...{i}/{args.cases} cases, {len(log)} mismatches so far", file=sys.stderr)
 

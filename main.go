@@ -19,6 +19,7 @@ type request struct {
 	Version string `json:"version,omitempty"`
 	A       string `json:"a,omitempty"`
 	B       string `json:"b,omitempty"`
+	Token   string `json:"token,omitempty"`
 }
 
 type response struct {
@@ -104,6 +105,20 @@ func handle(req request) response {
 			return response{Ok: false, Error: err.Error()}
 		}
 		return response{Ok: true, Result: v.BumpPatch().String()}
+
+	case "bump_prerelease":
+	 	 v, err := semver.Parse(req.Version)
+		 if err != nil {
+		  return response{Ok: false, Error: err.Error()}
+		 }
+		 return response{Ok: true, Result: v.BumpPrerelease(req.Token).String()}
+	
+	 case "bump_build":
+		 v, err := semver.Parse(req.Version)
+		 if err != nil {
+		  return response{Ok: false, Error: err.Error()}
+		 }
+		 return response{Ok: true, Result: v.BumpBuild(req.Token).String()}
 
 	case "is_valid":
 		return response{Ok: true, Result: fmt.Sprintf("%v", semver.IsValid(req.Version))}

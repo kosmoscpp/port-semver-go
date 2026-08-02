@@ -57,3 +57,18 @@ func TestBuildMetadataIgnoredInCompare(t *testing.T) {
 		t.Errorf("build metadata should not affect precedence, got %d", c)
 	}
 }
+
+func BenchmarkParse(b *testing.B) {
+ for i := 0; i < b.N; i++ {
+  Parse("1.2.3-alpha.1+build.5")
+ }
+}
+
+func BenchmarkCompare(b *testing.B) {
+ v1, _ := Parse("1.2.3-alpha.1")
+ v2, _ := Parse("1.2.4-beta.2")
+ b.ResetTimer()
+ for i := 0; i < b.N; i++ {
+  v1.Compare(v2)
+ }
+}
