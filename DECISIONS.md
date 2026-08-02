@@ -35,3 +35,10 @@ forget the interesting ones by hour 40.
 **Porting**: parse, major/minor/patch/prerelease/build, compare, bump_major/minor/patch, finalize_version, is_valid, String()
 **Cutting**: __hash__, __getitem__, to_dict, to_tuple, replace() — Python-specific ergonomics, don't map to idiomatic Go
 **Stretch (decide tomorrow with fresh eyes + a compiler)**: bump_prerelease, bump_build, next_version, match() range syntax — match() is the big one, has its own mini-grammar (>=, <, ~, ^ etc like node-semver ranges)
+
+## First fuzz run: 5/200 mismatches — harness bug, not port bug
+- What: initial run flagged 5 mismatches, all on parse_fields where patch=0
+- Why: Go's omitempty JSON tag was dropping legitimate zero values (major/minor/patch=0) from the bridge's JSON output; Python side then read the missing field as None and false-flagged a mismatch
+- Risk avoided: worth remembering omitempty silently eats real 0/false/"" values — dangerous default for any field where zero is a valid value, not "absent"
+- Fix: removed omitempty from Major/Minor/Patch/Compare fields in main.go's response struct
+- Result: 0/200 mismatches after fix

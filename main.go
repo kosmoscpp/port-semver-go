@@ -24,9 +24,9 @@ type request struct {
 type response struct {
 	Ok         bool   `json:"ok"`
 	Error      string `json:"error,omitempty"`
-	Major      uint64 `json:"major,omitempty"`
-	Minor      uint64 `json:"minor,omitempty"`
-	Patch      uint64 `json:"patch,omitempty"`
+	Major      uint64 `json:"major"`
+	Minor      uint64 `json:"minor"`
+	Patch      uint64 `json:"patch"`
 	Prerelease string `json:"prerelease,omitempty"`
 	Build      string `json:"build,omitempty"`
 	Compare    int    `json:"compare,omitempty"`
