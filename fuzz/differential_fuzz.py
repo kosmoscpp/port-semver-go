@@ -140,6 +140,25 @@ def check_bump_token(go, version, op, py_method, token, log):
     if py_ok and go_resp.get("result") != py_result:
         log.append({"op": op, "version": version, "token": token, "go": go_resp.get("result"), "py": py_result})
 
+def check_next_version(go, version, token, log):
+    for part in ["major", "minor", "patch", "prerelease"]:
+        go_resp = go.call("next_version", version=version, part=part, token=token)
+        try:
+            py_v = pysemver.Version.parse(version)
+            py_result = str(py_v.next_version(part, token))
+            py_ok = True
+        except (ValueError, TypeError) as e:
+            py_ok = False
+            py_result = None
+
+        if go_resp["ok"] != py_ok:
+            log.append({"op": "next_version", "version": version, "part": part, "token": token,
+                        "go_ok": go_resp["ok"], "py_ok": py_ok, "go_error": go_resp.get("error")})
+            continue
+        if py_ok and go_resp.get("result") != py_result:
+            log.append({"op": "next_version", "version": version, "part": part, "token": token,
+                        "go": go_resp.get("result"), "py": py_result})
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--binary", default="../semverport")
@@ -161,6 +180,7 @@ def main():
         for token in ["rc", "", "beta"]:
             check_bump_token(go, v, "bump_prerelease", "bump_prerelease", token, log)
             check_bump_token(go, v, "bump_build", "bump_build", token, log)
+            check_next_version(go, v, token, log)
         if i % 500 == 0:
             print(f"...{i}/{args.cases} cases, {len(log)} mismatches so far", file=sys.stderr)
 

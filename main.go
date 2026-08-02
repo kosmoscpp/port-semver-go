@@ -20,6 +20,7 @@ type request struct {
 	A       string `json:"a,omitempty"`
 	B       string `json:"b,omitempty"`
 	Token   string `json:"token,omitempty"`
+	Part    string `json:"part,omitempty"`
 }
 
 type response struct {
@@ -120,6 +121,17 @@ func handle(req request) response {
 		 }
 		 return response{Ok: true, Result: v.BumpBuild(req.Token).String()}
 
+	case "next_version":
+	  v, err := semver.Parse(req.Version)
+	  if err != nil {
+	   return response{Ok: false, Error: err.Error()}
+	  }
+	  nv, err := v.NextVersion(req.Part, req.Token)
+	  if err != nil {
+	   return response{Ok: false, Error: err.Error()}
+	  }
+	  return response{Ok: true, Result: nv.String()}
+	
 	case "is_valid":
 		return response{Ok: true, Result: fmt.Sprintf("%v", semver.IsValid(req.Version))}
 

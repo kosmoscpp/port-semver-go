@@ -16,7 +16,8 @@ so I went with python-semver, the Python sibling of that as i am most fimilar wi
 
 ## Scope: what I ported vs skipped
 Read through original/src/semver/version.py to decide this before
-writing more code (didnt wanted to waste more time..)
+writing more code (didnt wanted to waste more time.. as it was already night, it can be seen by the time
+github repo was created..)
 
 Ported: parse, major/minor/patch/prerelease/build fields, compare,
 bump_major/minor/patch, bump_prerelease/bump_build, finalize_version,
@@ -87,7 +88,7 @@ some pattern styles, but semver's grammar doesn't need backtracking so it
 wasn't a real constraint here.
 
 ##How about adding next_version?
-It's really just bump + a token, could add.
+It's really just bump + a token, could add, as i still have time.
 
 ## Caught: hashed commit didn't match the pip version being fuzzed against
 While implementing next_version(), noticed my hand-traced expected output
@@ -102,3 +103,10 @@ point (parse/compare/bump_major/minor/patch, the omitempty fix, the
 zero-padding fix) should still hold since none of that logic changed
 between main and 3.0.4 — but worth flagging this as the reason the
 provenance commit hash changed partway through.
+
+## Added next_version() after all
+Cut it initially, then realized it's pure composition of bump_major/
+minor/patch/prerelease which were already ported and proven — low risk,
+worth the ~30 min. Traced the 3.0.4 logic by hand before coding (the
+"bump patch first if going from a release straight to a prerelease"
+behavior isn't obvious from the name alone). Fuzzed clean.

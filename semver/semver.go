@@ -219,3 +219,35 @@ func (v *Version) BumpBuild(token string) *Version {
  return &Version{Major: v.Major, Minor: v.Minor, Patch: v.Patch, Prerelease: v.Prerelease, Build: incrementLastNumber(build)}
 }
 
+// NextVersion mirrors python-semver 3.0.4's Version.next_version().
+// part must be one of "major", "minor", "patch", "prerelease".
+func (v *Version) NextVersion(part string, prereleaseToken string) (*Version, error) {
+ switch part {
+ case "major", "minor", "patch", "prerelease":
+  // valid
+ default:
+  return nil, fmt.Errorf("invalid part: %q, expected one of major, minor, patch, prerelease", part)
+ }
+
+ hasPrereleaseOrBuild := v.Prerelease != "" || v.Build != ""
+ if hasPrereleaseOrBuild && (part == "patch" ||
+  (part == "minor" && v.Patch == 0) ||
+  (part == "major" && v.Minor == 0 && v.Patch == 0)) {
+  return &Version{Major: v.Major, Minor: v.Minor, Patch: v.Patch}, nil
+ }
+
+ switch part {
+ case "major":
+  return v.BumpMajor(), nil
+ case "minor":
+  return v.BumpMinor(), nil
+ case "patch":
+  return v.BumpPatch(), nil
+ default: // prerelease
+  version := v
+  if version.Prerelease == "" {
+   version = version.BumpPatch()
+  }
+  return version.BumpPrerelease(prereleaseToken), nil
+ }
+}
