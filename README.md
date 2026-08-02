@@ -60,10 +60,18 @@ print(timeit.timeit(lambda: v1.compare(v2), number=100000)/1000001e9, 'ns/op com
 "
 
 ## Original test suite hash
-The original repo's test directory was hashed, untouched, at Sat Aug 1, 23:57:22 IST 2026,
-against python-semver commit `fdec4ae1e5e296e890a5da0fb582b54f1af0da34`.
+Pinned to python-semver's published release tag 3.0.4
+(commit 6adf8765f6e21910f1f0c13151ce84f32f8d431d) — matching the pip
+package version (3.0.4) actually used for differential fuzzing, so the
+provenance hash and the fuzz ground-truth are the same version.
 
-`1c0ae061cd6875c98bb6d5bce06ee174c6491028df8c21012e6a0c185a3875ae`
+(Earlier in development this was pinned to main, ahead of the last
+published release, which caused a real mismatch when writing
+next_version — caught and corrected here. See DECISIONS.md.)
 
-Reproduce with:
+Test directory hash: ad39f5355c3382c44dc4f9dfd47bf247e73fb85b4eb87f3188b946c036f74a8e
+
+Reproduce:
+git clone https://github.com/python-semver/python-semver.git original
+cd original && git checkout 3.0.4 && cd ..
 find original/tests -type f | sort | xargs sha256sum | sha256sum
