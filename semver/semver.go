@@ -146,9 +146,6 @@ func IsValid(s string) bool {
 }
 
 // --- Bump functions ---
-// TODO verify against python-semver: some libraries finalize (strip
-// prerelease/build) WITHOUT incrementing the number when a prerelease is
-// present, rather than always incrementing. Check via fuzzing and fix.
 
 func (v *Version) BumpMajor() *Version {
 	return &Version{Major: v.Major + 1, Minor: 0, Patch: 0}
