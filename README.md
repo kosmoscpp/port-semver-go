@@ -1,5 +1,3 @@
-# port-semver-go
-
 A Go port of [python-semver](https://github.com/python-semver/python-semver)
 (commit: 6adf8765f6e21910f1f0c13151ce84f32f8d431d, tag 3.0.4), built for PORT MORTEM 2026.
 
@@ -65,9 +63,11 @@ next_version — caught and corrected here. See DECISIONS.md.)
 Test directory hash: ad39f5355c3382c44dc4f9dfd47bf247e73fb85b4eb87f3188b946c036f74a8e
 
 Reproduce:
+```
 git clone https://github.com/python-semver/python-semver.git original
 cd original && git checkout 3.0.4 && cd ..
 find original/tests -type f | sort | xargs sha256sum | sha256sum
+```
 
 ## Benchmark
 Measured on an Intel Core 2 Duo E7500 @ 2.93GHz (Linux Mint XFCE, 2GB RAM).
@@ -78,6 +78,7 @@ Measured on an Intel Core 2 Duo E7500 @ 2.93GHz (Linux Mint XFCE, 2GB RAM).
 | Compare | 7.5 ns/op   | 2,725 ns/op | ~363x |
 
 Reprodue:
+```
 go test ./semver -bench=. -benchtime=1s
 python3 -c "
 import timeit, semver
@@ -85,4 +86,4 @@ print(timeit.timeit(lambda: semver.Version.parse('1.2.3-alpha.1+build.5'), numbe
 v1 = semver.Version.parse('1.2.3-alpha.1'); v2 = semver.Version.parse('1.2.4-beta.2')
 print(timeit.timeit(lambda: v1.compare(v2), number=100000)/1000001e9, 'ns/op compare')
 "
-
+```
