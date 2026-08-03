@@ -38,7 +38,7 @@ go build -o semverport .
 cd fuzz && python3 differential_fuzz.py --cases 5000
 ```
 
-##Testing & Equivalence
+## Testing & Equivalence
 - Unit tests (go test ./...), all passing
 - Differential fuzzing against the real python-semver 3.0.4 (pinned tag,
   matching the hashed test suite): parse, compare, bump_major/minor/patch,
